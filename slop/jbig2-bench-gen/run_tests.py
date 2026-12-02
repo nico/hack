@@ -329,9 +329,9 @@ thead th.test-name { z-index: 3; background: #f0f0f0; }
 <a href="https://en.wikipedia.org/wiki/JBIG2">JBIG2</a> is a compression standard
 for bi-level (black &amp; white) images.
 Every PDF viewer implements a JBIG2 decoder.
-This page shows results for various JBIG2 decoders against
-<a href="https://github.com/SerenityOS/serenity/tree/master/Tests/LibGfx/test-inputs/jbig2">107 test files</a>
-from the SerenityOS repository. Each test file encodes the same 399&times;400 1-bit bitmap.
+This page shows results for various JBIG2 decoders against""")
+    lines.append(f'<a href="https://github.com/SerenityOS/serenity/tree/master/Tests/LibGfx/test-inputs/jbig2">{total_tests} test files</a>')
+    lines.append("""from the SerenityOS repository. Each test file encodes the same 399&times;400 1-bit bitmap.
 Decoders that take a PDF as input use a thin PDF wrapper around the raw JBIG2 data.
 </p>
 <p>
