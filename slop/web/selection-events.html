@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>selection event log</title>
+<style>
+body { font: 16px sans-serif; max-width: 45em; margin: 2em auto; padding: 0 1em; }
+#log, button { -webkit-user-select: none; user-select: none; }
+#log { font: 12px monospace; white-space: pre-wrap; }
+</style>
+
+<p id="text">The quick brown fox jumps over the lazy dog while a curious magpie
+watches from an ancient sycamore. Nearby, a lighthouse keeper polishes brass
+instruments, contemplates the weather, and scribbles melancholy limericks in a
+weathered notebook. Eventually the fog dissolves, the harbor awakens, and
+somebody begins frying onions.</p>
+
+<button id="clear">clear log</button> (newest first; +ms is time since previous event)
+<div id="log"></div>
+
+<script>
+const log = document.getElementById('log');
+let last = performance.now();
+
+function onEvent(e) {
+  if (e.target.id === 'clear') return;
+  const now = performance.now();
+  let s = `${now.toFixed(0).padStart(7)} ${('+' + (now - last).toFixed(0)).padStart(6)}  ${e.type.padEnd(26)}`;
+  last = now;
+  if (e.type.startsWith('select')) {
+    const sel = getSelection();
+    s += ` ${sel.type} ${JSON.stringify(sel.toString())}`;
+    if (sel.anchorNode) s += ` anchor=${sel.anchorOffset} focus=${sel.focusOffset}`;
+  } else if ('button' in e) {
+    s += ` button=${e.button} buttons=${e.buttons} detail=${e.detail} @${Math.round(e.clientX)},${Math.round(e.clientY)}`;
+  }
+  log.prepend(s + '\n');
+}
+
+for (const type of [
+  'selectstart', 'selectionchange',
+  'pointerdown', 'pointerup', 'pointercancel',
+  'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu',
+  // Safari-only force touch events.
+  'webkitmouseforcewillbegin', 'webkitmouseforcedown', 'webkitmouseforceup',
+]) document.addEventListener(type, onEvent, true);
+
+for (const type of ['blur', 'focus'])
+  window.addEventListener(type, e => { if (e.target === window) onEvent(e); });
+
+document.getElementById('clear').onclick = () => log.textContent = '';
+</script>
